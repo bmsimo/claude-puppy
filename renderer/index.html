@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'">
+  <title>Claude Puppy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-state="idle">
+  <div id="stage">
+    <div id="bubble" hidden>
+      <div id="bubble-badge" hidden></div>
+      <div id="bubble-project"></div>
+      <div id="bubble-text"></div>
+    </div>
+    <div id="mascot">
+      <svg id="clawd" viewBox="0 0 24 22.2" xmlns="http://www.w3.org/2000/svg">
+        <!-- ground shadow (stays put while the body jumps) -->
+        <rect id="shadow" x="3.6" y="20.5" width="16.8" height="1.1" fill="rgba(0,0,0,0.22)"/>
+
+        <!-- props: hidden by default, toggled per state -->
+        <g id="sparkles" fill="#ffd23e">
+          <rect class="spark" x="2.2" y="2.4" width="1.1" height="1.1"/>
+          <rect class="spark" x="20.6" y="1.1" width="1.1" height="1.1"/>
+          <rect class="spark" x="11.3" y="0.3" width="1.1" height="1.1"/>
+          <rect class="spark" x="0.6" y="7.4" width="1.1" height="1.1"/>
+        </g>
+        <g id="zzz" fill="#8fa3b8" font-family="monospace" font-weight="bold">
+          <text class="z z1" x="15.4" y="4.2" font-size="2.2">z</text>
+          <text class="z z2" x="17.6" y="2.9" font-size="2.8">z</text>
+          <text class="z z3" x="20.0" y="1.8" font-size="3.4">z</text>
+        </g>
+        <g id="alert" fill="#e5484d">
+          <rect x="11" y="0.2" width="2" height="2.7"/>
+          <rect x="11" y="3.6" width="2" height="1.1"/>
+        </g>
+
+        <!-- the puppy: body = the Claude Code logo path (4 legs + side claws),
+             its two transparent notches become the eyes -->
+        <g id="body-wrap">
+          <rect id="tail" x="21.2" y="6.6" width="2.5" height="1.5" fill="var(--clawd)"/>
+          <path id="body" fill="var(--clawd)" fill-rule="evenodd" clip-rule="evenodd"
+            d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"/>
+          <g class="eye" transform="translate(6 8.102)">
+            <rect class="eye-white" width="1.488" height="2.847" fill="#fff6ec"/>
+            <rect class="pupil" y="1.1" width="1.488" height="1.747" fill="#2d1c14"/>
+            <rect class="lid" width="1.488" height="2.847" fill="var(--clawd)"/>
+            <rect class="closed-line" y="2.3" width="1.488" height="0.547" fill="#2d1c14"/>
+          </g>
+          <g class="eye" transform="translate(16.51 8.102)">
+            <rect class="eye-white" width="1.49" height="2.847" fill="#fff6ec"/>
+            <rect class="pupil" y="1.1" width="1.49" height="1.747" fill="#2d1c14"/>
+            <rect class="lid" width="1.49" height="2.847" fill="var(--clawd)"/>
+            <rect class="closed-line" y="2.3" width="1.49" height="0.547" fill="#2d1c14"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>

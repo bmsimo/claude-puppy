@@ -1,0 +1,15 @@
+{
+  "name": "claude-puppy",
+  "version": "1.0.0",
+  "description": "A Claude Code desktop pet — Clawd sits on your screen and reacts to your Claude Code sessions",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron . --ozone-platform=x11",
+    "install-hooks": "node scripts/install-hooks.js",
+    "install-autostart": "node scripts/install-autostart.js"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0"
+  }
+}
