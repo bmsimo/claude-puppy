@@ -23,12 +23,16 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 }
 
-// Native Wayland gives Electron no alwaysOnTop / setPosition / skipTaskbar;
-// XWayland (mutter honors _NET_WM_STATE_ABOVE) is the only reliable path.
-// NOTE: --ozone-platform=x11 must be on the real command line (see npm start);
-// appendSwitch() here is too late — since Electron ~36 the browser process
-// picks its ozone platform before the main script runs, and on a Wayland
-// session it defaults to Wayland, leaving the window invisible.
+// Linux: native Wayland gives Electron no alwaysOnTop / setPosition /
+// skipTaskbar; XWayland (mutter honors _NET_WM_STATE_ABOVE) is the only
+// reliable path. --ozone-platform=x11 must be on the real command line
+// (scripts/start.js and scripts/puppy-hook.sh add it) — appendSwitch() here
+// is too late: since Electron ~36 the browser process picks its ozone
+// platform before the main script runs, and on a Wayland session it defaults
+// to Wayland, leaving the window invisible.
+
+// macOS: a desktop pet has no business in the Dock.
+if (process.platform === 'darwin' && app.dock) app.dock.hide();
 
 let win = null;
 let anchor = null; // bottom-left corner: { x, bottom } — window grows upward from here

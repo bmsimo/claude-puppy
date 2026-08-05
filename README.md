@@ -42,11 +42,22 @@ npm run install-autostart # writes ~/.config/autostart/claude-puppy.desktop
 - `CLAUDE_PUPPY_PORT` — HTTP port (default `42427`). Set it both when starting the app
   and when running `install-hooks`.
 
+## Platforms
+
+- **Linux** — developed and tested on GNOME/Wayland (runs via XWayland; see notes below).
+- **macOS** — supported: same setup commands. The puppy stays out of the Dock and floats
+  above full-screen apps. `install-autostart` installs a LaunchAgent
+  (`~/Library/LaunchAgents/com.claude.puppy.plist`) instead of a `.desktop` file.
+  Platform-specific launch flags live in `scripts/start.js` and `scripts/puppy-hook.sh`.
+
 ## Uninstall
 
-Delete the six `claude-puppy` entries (the ones whose command contains `42427/hook`)
-from `~/.claude/settings.json` — or restore the `settings.json.bak` backup — and remove
-`~/.config/autostart/claude-puppy.desktop` if you installed it.
+Delete the six `claude-puppy` entries (the ones whose command contains `42427/hook` or
+`claude-puppy/scripts`) from `~/.claude/settings.json` — or restore the
+`settings.json.bak` backup — and remove the autostart entry if you installed it
+(`~/.config/autostart/claude-puppy.desktop` on Linux;
+`launchctl unload ~/Library/LaunchAgents/com.claude.puppy.plist` and delete the plist
+on macOS).
 
 ## Linux/Wayland notes (hard-won)
 
