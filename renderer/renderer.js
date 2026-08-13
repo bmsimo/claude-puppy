@@ -8,6 +8,7 @@ const bubbleBadge = document.getElementById('bubble-badge');
 
 window.puppy.onState((s) => {
   document.body.dataset.state = s.mood;
+  document.documentElement.style.setProperty('--puppy-scale', s.scale ?? 1);
   if (s.bubble) {
     bubbleProject.textContent = s.bubble.project || '';
     bubbleText.textContent = s.bubble.text || '';

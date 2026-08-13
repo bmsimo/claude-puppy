@@ -8,7 +8,8 @@ const { lastAssistantText } = require('./transcript');
 
 const PORT = Number(process.env.CLAUDE_PUPPY_PORT || 42427);
 const WIN_W = 250;
-const MASCOT_H = 240;
+const BASE_MASCOT_H = 240;
+const SMALL_SCALE = 0.75; // "Smaller puppy" context-menu toggle
 const BUBBLE_H = 165;
 const BUBBLE_MS = 15000;
 const BUBBLE_GAP_MS = 400;
@@ -18,8 +19,26 @@ const WAVE_MS = 1500;
 const SLEEP_AFTER_MS = 5 * 60 * 1000;
 const SESSION_STALE_MS = 10 * 60 * 1000;
 const MARGIN = { right: 24, bottom: 8 };
+// "Disable Claude Puppy" (context menu) writes this; puppy-hook.sh checks the
+// same path before auto-starting, and we refuse to run here too (covers
+// `npm start` / the LaunchAgent/autostart entry launching it directly).
+const DISABLE_FLAG = path.join(__dirname, '.disabled');
 
 if (!app.requestSingleInstanceLock()) {
+  app.quit();
+}
+
+if (fs.existsSync(DISABLE_FLAG)) {
+  console.log('Claude Puppy is disabled (.disabled present) — run `npm run enable` to bring it back.');
+  app.quit();
+}
+
+function disablePuppy() {
+  try {
+    fs.writeFileSync(DISABLE_FLAG, '');
+  } catch (e) {
+    console.error('could not write disable flag:', e.message);
+  }
   app.quit();
 }
 
@@ -36,6 +55,15 @@ if (process.platform === 'darwin' && app.dock) app.dock.hide();
 
 let win = null;
 let anchor = null; // bottom-left corner: { x, bottom } — window grows upward from here
+let smallMode = false;
+
+function puppyScale() {
+  return smallMode ? SMALL_SCALE : 1;
+}
+
+function mascotHeight() {
+  return Math.round(BASE_MASCOT_H * puppyScale());
+}
 
 // ---------------------------------------------------------------- state
 
@@ -61,6 +89,7 @@ function pushState() {
   if (!win || win.isDestroyed()) return;
   win.webContents.send('state', {
     mood: currentMood(),
+    scale: puppyScale(),
     bubble: currentBubble
       ? { kind: currentBubble.kind, project: currentBubble.project, text: currentBubble.text }
       : null,
@@ -212,7 +241,9 @@ function defaultAnchor() {
   return { x: wa.x + wa.width - WIN_W - MARGIN.right, bottom: wa.y + wa.height - MARGIN.bottom };
 }
 
-function loadAnchor() {
+function loadState() {
+  let anchorState = defaultAnchor();
+  let small = false;
   try {
     const saved = JSON.parse(fs.readFileSync(statePath(), 'utf8'));
     if (Number.isFinite(saved.x) && Number.isFinite(saved.bottom)) {
@@ -222,16 +253,17 @@ function loadAnchor() {
         const wa = d.workArea;
         return px >= wa.x && px <= wa.x + wa.width && py >= wa.y && py <= wa.y + wa.height;
       });
-      if (visible) return { x: saved.x, bottom: saved.bottom };
+      if (visible) anchorState = { x: saved.x, bottom: saved.bottom };
     }
+    if (typeof saved.small === 'boolean') small = saved.small;
   } catch {}
-  return defaultAnchor();
+  return { anchor: anchorState, small };
 }
 
-function saveAnchor() {
+function saveState() {
   try {
     const tmp = statePath() + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(anchor));
+    fs.writeFileSync(tmp, JSON.stringify({ ...anchor, small: smallMode }));
     fs.renameSync(tmp, statePath());
   } catch (e) {
     console.error('could not save position:', e.message);
@@ -240,7 +272,7 @@ function saveAnchor() {
 
 function syncWindowBounds() {
   if (!win || win.isDestroyed()) return;
-  const h = MASCOT_H + (currentBubble ? BUBBLE_H : 0);
+  const h = mascotHeight() + (currentBubble ? BUBBLE_H : 0);
   const wa = screen.getDisplayNearestPoint({ x: anchor.x, y: anchor.bottom }).workArea;
   const y = Math.max(wa.y, anchor.bottom - h);
   win.setBounds({ x: anchor.x, y, width: WIN_W, height: h });
@@ -267,10 +299,10 @@ ipcMain.on('drag-end', () => {
   const b = win.getBounds();
   const wa = screen.getDisplayNearestPoint({ x: b.x + b.width / 2, y: b.y + b.height / 2 }).workArea;
   const x = Math.min(Math.max(b.x, wa.x - Math.floor(WIN_W / 2)), wa.x + wa.width - Math.ceil(WIN_W / 2));
-  const bottom = Math.min(Math.max(b.y + b.height, wa.y + MASCOT_H), wa.y + wa.height);
+  const bottom = Math.min(Math.max(b.y + b.height, wa.y + mascotHeight()), wa.y + wa.height);
   anchor = { x, bottom };
   syncWindowBounds();
-  saveAnchor();
+  saveState();
 });
 
 ipcMain.on('mascot-click', () => {
@@ -299,14 +331,26 @@ ipcMain.on('context-menu', () => {
         }),
     },
     {
+      label: 'Smaller puppy',
+      type: 'checkbox',
+      checked: smallMode,
+      click: (item) => {
+        smallMode = item.checked;
+        syncWindowBounds();
+        pushState();
+        saveState();
+      },
+    },
+    {
       label: 'Reset position',
       click: () => {
         anchor = defaultAnchor();
         syncWindowBounds();
-        saveAnchor();
+        saveState();
       },
     },
     { type: 'separator' },
+    { label: 'Disable Claude Puppy', click: disablePuppy },
     { label: 'Quit Claude Puppy', role: 'quit' },
   ]).popup({ window: win });
 });
@@ -314,12 +358,14 @@ ipcMain.on('context-menu', () => {
 // ---------------------------------------------------------------- window
 
 function createWindow() {
-  anchor = loadAnchor();
+  const state = loadState();
+  anchor = state.anchor;
+  smallMode = state.small;
   win = new BrowserWindow({
     width: WIN_W,
-    height: MASCOT_H,
+    height: mascotHeight(),
     x: anchor.x,
-    y: anchor.bottom - MASCOT_H,
+    y: anchor.bottom - mascotHeight(),
     frame: false,
     transparent: true,
     backgroundColor: '#00000000',
@@ -401,6 +447,9 @@ app.whenReady().then(() => {
     } catch (e) {
       console.error('hook handling error:', e);
     }
+  });
+  hooks.on('control', (evt) => {
+    if (evt.action === 'disable') disablePuppy();
   });
   hooks.on('error', (err) => {
     console.error('server error:', err.message);

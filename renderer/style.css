@@ -1,9 +1,13 @@
 /* All transforms on SVG children are in viewBox user units (24 units ≈ 196px,
-   so 1px here ≈ 8px on screen). steps() timing everywhere = pixel-art snap. */
+   so 1px here ≈ 8px on screen). steps() timing everywhere = pixel-art snap.
+   --puppy-scale (set from main.js via renderer.js, "Smaller puppy" menu toggle)
+   shrinks the mascot; the bubble's bottom offset is derived from it so it
+   keeps the same small gap above the puppy's head at any size. */
 
 :root {
   --clawd: #d97757;
   --ink: #17130f;
+  --puppy-scale: 1;
 }
 
 html,
@@ -25,7 +29,7 @@ body {
   bottom: 4px;
   left: 50%;
   transform: translateX(-50%);
-  width: 196px;
+  width: calc(196px * var(--puppy-scale));
   cursor: grab;
 }
 
@@ -223,7 +227,10 @@ body[data-state='wave'] #body-wrap {
   position: absolute;
   left: 8px;
   right: 8px;
-  bottom: 214px;
+  /* mascot's own bottom margin (4px) + its rendered height (width * 22.2/24
+     viewBox aspect) + a fixed 28.7px gap above its head, tuned at scale 1
+     (4 + 181.3 + 28.7 = 214, the original hardcoded value). */
+  bottom: calc(32.7px + 181.3px * var(--puppy-scale));
   background: var(--bubble-bg);
   border: 3px solid var(--ink);
   border-radius: 2px;

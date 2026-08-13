@@ -14,7 +14,27 @@ your Claude Code sessions:
 
 Multiple sessions are tracked at once; if several finish together the bubbles queue up
 with a `+N` badge. Click the puppy to dismiss a bubble (or get a status peek), drag it
-anywhere, right-click for a menu (test bubble / reset position / quit).
+anywhere, right-click for a menu (test bubble / smaller puppy / reset position / disable /
+quit).
+
+"Quit" just closes the current instance — it comes back with the next Claude Code
+session. To stop that, use **"Disable Claude Puppy"** in the menu instead: it quits and
+stops the auto-start hook (and `npm start`) from bringing it back. Undo it with:
+
+```bash
+npm run enable
+```
+
+Same thing from anywhere in the terminal, no menu needed:
+
+```bash
+npm run disable   # stops it now (if running) and keeps it off
+npm run enable    # lets it start again
+```
+
+`disable` also works if the puppy is already stopped — it just sets the flag for next
+time. If you've added the `puppy-disable`/`puppy-enable` shell aliases, use those instead
+of `npm run` from any directory.
 
 ## Setup
 

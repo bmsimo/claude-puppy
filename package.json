@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node scripts/start.js",
     "install-hooks": "node scripts/install-hooks.js",
-    "install-autostart": "node scripts/install-autostart.js"
+    "install-autostart": "node scripts/install-autostart.js",
+    "enable": "node scripts/enable.js",
+    "disable": "node scripts/disable.js"
   },
   "devDependencies": {
     "electron": "^38.0.0"

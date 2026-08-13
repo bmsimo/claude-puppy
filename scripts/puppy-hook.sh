@@ -22,7 +22,7 @@ fi
 ARGS=""
 [ "$(uname)" = "Linux" ] && ARGS="--ozone-platform=x11"
 
-if [ -n "$ELECTRON" ] && ! curl -s -m 1 -o /dev/null "$HEALTH" 2>/dev/null; then
+if [ -n "$ELECTRON" ] && [ ! -f "$REPO/.disabled" ] && ! curl -s -m 1 -o /dev/null "$HEALTH" 2>/dev/null; then
   if command -v setsid >/dev/null 2>&1; then
     (cd "$REPO" && setsid -f "$ELECTRON" "$REPO" $ARGS >/dev/null 2>&1 </dev/null)
   else
